@@ -1,0 +1,124 @@
+{
+  "model_name": "xgboost",
+  "model_version": "xgboost-v20260507101816",
+  "features": [
+    "Attendance %",
+    "SGPA",
+    "CGPA",
+    "Backlogs",
+    "Fee Dues",
+    "Semester"
+  ],
+  "label_map": {
+    "0": "Low",
+    "1": "Medium",
+    "2": "High"
+  },
+  "candidate_metrics": {
+    "logistic_regression": {
+      "cv_accuracy": 87.73,
+      "cv_f1_weighted": 87.7,
+      "cv_high_recall": 81.54,
+      "test_accuracy": 88.66,
+      "test_f1_weighted": 88.59,
+      "test_high_recall": 80.0,
+      "branch_metrics": {
+        "CHEM": {
+          "support": 125,
+          "f1_weighted": 88.77,
+          "high_recall": 83.33
+        },
+        "CSE": {
+          "support": 155,
+          "f1_weighted": 87.65,
+          "high_recall": 76.47
+        },
+        "IT": {
+          "support": 139,
+          "f1_weighted": 86.93,
+          "high_recall": 69.23
+        },
+        "MECH": {
+          "support": 152,
+          "f1_weighted": 88.73,
+          "high_recall": 82.35
+        },
+        "MECHATRONICS": {
+          "support": 143,
+          "f1_weighted": 90.87,
+          "high_recall": 91.67
+        }
+      }
+    },
+    "random_forest": {
+      "cv_accuracy": 99.51,
+      "cv_f1_weighted": 99.51,
+      "cv_high_recall": 98.46,
+      "test_accuracy": 100.0,
+      "test_f1_weighted": 100.0,
+      "test_high_recall": 100.0,
+      "branch_metrics": {
+        "CHEM": {
+          "support": 125,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "CSE": {
+          "support": 155,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "IT": {
+          "support": 139,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "MECH": {
+          "support": 152,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "MECHATRONICS": {
+          "support": 143,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        }
+      }
+    },
+    "xgboost": {
+      "cv_accuracy": 99.54,
+      "cv_f1_weighted": 99.54,
+      "cv_high_recall": 97.31,
+      "test_accuracy": 99.72,
+      "test_f1_weighted": 99.72,
+      "test_high_recall": 98.46,
+      "branch_metrics": {
+        "CHEM": {
+          "support": 125,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "CSE": {
+          "support": 155,
+          "f1_weighted": 98.7,
+          "high_recall": 94.12
+        },
+        "IT": {
+          "support": 139,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "MECH": {
+          "support": 152,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        },
+        "MECHATRONICS": {
+          "support": 143,
+          "f1_weighted": 100.0,
+          "high_recall": 100.0
+        }
+      }
+    }
+  }
+}

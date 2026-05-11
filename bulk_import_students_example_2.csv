@@ -1,0 +1,11 @@
+enrollment_number,email,username,first_name,last_name,branch,batch_year,semester,attendance_percentage,sgpa,cgpa,backlogs_current,fee_dues
+CSE2024A101,neel.malhotra@example.edu,cse2024a101,Neel,Malhotra,CSE,2024,1,92.4,8.9,8.9,0,false
+CSE2024A102,tara.bose@example.edu,cse2024a102,Tara,Bose,CSE,2024,1,66.1,5.8,5.8,2,true
+IT2023B103,manav.rao@example.edu,it2023b103,Manav,Rao,IT,2023,2,84.0,7.6,7.5,0,false
+IT2023B104,rhea.kapoor@example.edu,it2023b104,Rhea,Kapoor,IT,2023,2,59.7,5.2,5.6,3,true
+MECH2022C105,yash.menon@example.edu,mech2022c105,Yash,Menon,MECH,2022,4,79.3,7.1,6.8,1,false
+MECH2022C106,kiara.pillai@example.edu,mech2022c106,Kiara,Pillai,MECH,2022,4,52.6,4.8,5.2,4,true
+CHEM2021D107,rohan.chawla@example.edu,chem2021d107,Rohan,Chawla,CHEM,2021,6,73.8,6.4,6.3,2,false
+CHEM2021D108,anya.mishra@example.edu,chem2021d108,Anya,Mishra,CHEM,2021,6,61.0,5.5,5.9,3,true
+MECHATRONICS2023E109,dhruv.sethi@example.edu,mechatronics2023e109,Dhruv,Sethi,MECHATRONICS,2023,3,86.9,8.0,7.7,0,false
+MECHATRONICS2023E110,meera.arora@example.edu,mechatronics2023e110,Meera,Arora,MECHATRONICS,2023,3,57.4,5.0,5.4,3,true

@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-zinc-900">Student Directory</h1>
+            <p class="text-sm text-zinc-500 mt-1">Search students quickly by enrollment number, name, or username.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-sm font-medium hover:bg-zinc-200 transition-colors">Back to Dashboard</a>
+    </div>
+
+    <form method="get" class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-sm mb-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" name="q" value="{{ query }}" placeholder="Search by name, enrollment, username" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm" />
+            <select name="branch" class="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
+                <option value="">All branches</option>
+                {% for code, display in branch_choices %}
+                    <option value="{{ code }}" {% if selected_branch == code %}selected{% endif %}>{{ display }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800">Search</button>
+        </div>
+    </form>
+
+    <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead>
+                    <tr class="text-left text-zinc-500 border-b border-zinc-100">
+                        <th class="py-3 pr-4">Enrollment</th>
+                        <th class="py-3 pr-4">Student</th>
+                        <th class="py-3 pr-4">Username</th>
+                        <th class="py-3 pr-4">Branch</th>
+                        <th class="py-3 pr-4">Batch Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in page_obj %}
+                    <tr class="border-b border-zinc-100 text-zinc-800">
+                        <td class="py-3 pr-4 font-medium">{{ s.enrollment_number }}</td>
+                        <td class="py-3 pr-4">{{ s.user.get_full_name|default:s.user.username }}</td>
+                        <td class="py-3 pr-4">{{ s.user.username }}</td>
+                        <td class="py-3 pr-4">{{ s.get_branch_display }}</td>
+                        <td class="py-3 pr-4">{{ s.batch_year }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="py-6 text-center text-zinc-500">No students found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="flex items-center justify-between mt-4 text-xs text-zinc-500">
+            <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+            <div class="flex items-center gap-2">
+                {% if page_obj.has_previous %}
+                    <a href="?q={{ query }}&branch={{ selected_branch }}&page={{ page_obj.previous_page_number }}" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700">Prev</a>
+                {% endif %}
+                {% if page_obj.has_next %}
+                    <a href="?q={{ query }}&branch={{ selected_branch }}&page={{ page_obj.next_page_number }}" class="px-3 py-1.5 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700">Next</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

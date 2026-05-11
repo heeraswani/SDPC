@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-zinc-900">At-Risk Insights</h1>
+            <p class="text-sm text-zinc-500 mt-1">Branch-level high-risk concentration and most critical students.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-sm font-medium hover:bg-zinc-200 transition-colors">Back to Dashboard</a>
+    </div>
+
+    <div class="bg-white p-6 rounded-[1.5rem] border border-zinc-100 shadow-sm mb-8">
+        <h2 class="text-lg font-semibold text-zinc-900 mb-4">High-Risk Summary by Branch</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for item in branch_summary %}
+            <div class="p-5 rounded-2xl bg-zinc-50 border border-zinc-100">
+                <p class="text-xs uppercase tracking-widest text-zinc-500">{{ item.branch_display }}</p>
+                <p class="text-2xl font-bold text-zinc-900 mt-2">{{ item.high_risk_students }} / {{ item.total_students }}</p>
+                <p class="text-sm text-zinc-600 mt-1">High Risk: {{ item.high_risk_pct }}%</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-[1.5rem] border border-zinc-100 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold text-zinc-900">Top High-Risk Students</h2>
+            <p class="text-xs text-zinc-500">Generated: {{ generated_at }}</p>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead>
+                    <tr class="text-left text-zinc-500 border-b border-zinc-100">
+                        <th class="py-3 pr-4">Student</th>
+                        <th class="py-3 pr-4">Enrollment</th>
+                        <th class="py-3 pr-4">Branch</th>
+                        <th class="py-3 pr-4">Sem</th>
+                        <th class="py-3 pr-4">Risk %</th>
+                        <th class="py-3 pr-4">CGPA</th>
+                        <th class="py-3 pr-4">Attendance %</th>
+                        <th class="py-3 pr-4">Backlogs</th>
+                        <th class="py-3 pr-4">Fee Dues</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for s in top_students %}
+                    <tr class="border-b border-zinc-100 text-zinc-800">
+                        <td class="py-3 pr-4 font-medium">{{ s.name }}</td>
+                        <td class="py-3 pr-4">{{ s.enrollment_number }}</td>
+                        <td class="py-3 pr-4">{{ s.branch }}</td>
+                        <td class="py-3 pr-4">{{ s.semester }}</td>
+                        <td class="py-3 pr-4">{{ s.risk_score_pct }}</td>
+                        <td class="py-3 pr-4">{{ s.cgpa }}</td>
+                        <td class="py-3 pr-4">{{ s.attendance_percentage }}</td>
+                        <td class="py-3 pr-4">{{ s.backlogs_current }}</td>
+                        <td class="py-3 pr-4">{% if s.fee_dues %}Yes{% else %}No{% endif %}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="py-6 text-center text-zinc-500">No high-risk predictions found yet. Generate predictions first.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

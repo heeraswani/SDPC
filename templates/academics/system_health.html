@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-zinc-900">System Health</h1>
+            <p class="text-sm text-zinc-500 mt-1">Operational snapshot of users, data volume, and retraining status.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-sm font-medium hover:bg-zinc-200 transition-colors">Back to Dashboard</a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <div class="p-5 rounded-2xl bg-white border border-zinc-100 shadow-sm"><p class="text-xs text-zinc-500 uppercase">Admins</p><p class="text-3xl font-bold text-zinc-900 mt-2">{{ role_counts.ADMIN }}</p></div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-100 shadow-sm"><p class="text-xs text-zinc-500 uppercase">Faculty</p><p class="text-3xl font-bold text-zinc-900 mt-2">{{ role_counts.FACULTY }}</p></div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-100 shadow-sm"><p class="text-xs text-zinc-500 uppercase">Counselors</p><p class="text-3xl font-bold text-zinc-900 mt-2">{{ role_counts.COUNSELOR }}</p></div>
+        <div class="p-5 rounded-2xl bg-white border border-zinc-100 shadow-sm"><p class="text-xs text-zinc-500 uppercase">Students</p><p class="text-3xl font-bold text-zinc-900 mt-2">{{ role_counts.STUDENT }}</p></div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-zinc-100 shadow-sm mb-6">
+        <h2 class="text-lg font-semibold text-zinc-900 mb-3">Data Status</h2>
+        <div class="text-sm text-zinc-700 space-y-2">
+            <p><span class="font-semibold">Total Student Profiles:</span> {{ total_students }}</p>
+            <p><span class="font-semibold">Total Academic Records:</span> {{ total_academic_records }}</p>
+            <p><span class="font-semibold">Total Prediction Reports:</span> {{ total_predictions }}</p>
+            <p><span class="font-semibold">Database Size:</span> {% if db_size_mb %}{{ db_size_mb }} MB{% else %}Unavailable{% endif %}</p>
+        </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-zinc-100 shadow-sm">
+        <h2 class="text-lg font-semibold text-zinc-900 mb-3">Latest Retraining Run</h2>
+        {% if latest_retrain %}
+            <div class="text-sm text-zinc-700 space-y-2">
+                <p><span class="font-semibold">Model Version:</span> {{ latest_retrain.model_version|default:"unknown" }}</p>
+                <p><span class="font-semibold">Status:</span> {{ latest_retrain.status }}</p>
+                <p><span class="font-semibold">Started At:</span> {{ latest_retrain.started_at }}</p>
+                <p><span class="font-semibold">Completed At:</span> {{ latest_retrain.completed_at }}</p>
+            </div>
+        {% else %}
+            <p class="text-sm text-zinc-500">No retraining history available yet.</p>
+        {% endif %}
+        <p class="text-xs text-zinc-400 mt-4">Generated: {{ generated_at }}</p>
+    </div>
+</div>
+{% endblock %}

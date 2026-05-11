@@ -1,0 +1,63 @@
+<!-- templates/counseling/add_note.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="min-h-screen bg-surface py-12 px-6">
+    <div class="max-w-5xl mx-auto">
+        <header class="mb-12">
+            <a href="{% url 'counselor_dashboard' %}" class="inline-flex items-center gap-2 text-zinc-500 hover:text-zinc-900 mb-4">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
+            </a>
+            <h1 class="text-3xl font-bold text-zinc-900">Session with {{ student.user.first_name }}</h1>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            <!-- Form Card -->
+            <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-xl" data-aos="fade-right">
+                <form method="POST" class="space-y-6">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <div class="text-red-600 text-sm">
+                            {% for error in form.non_field_errors %}
+                                <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    {% for field in form %}
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-widest">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.errors %}
+                            <div class="text-red-600 text-sm">
+                                {% for error in field.errors %}
+                                    <p>{{ error }}</p>
+                                {% endfor %}
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    <button type="submit" class="w-full py-4 bg-brand-600 text-white rounded-2xl font-bold hover:bg-brand-700 transition-all shadow-lg shadow-brand-200">
+                        Save Intervention
+                    </button>
+                </form>
+            </div>
+
+            <!-- History Card -->
+            <div class="space-y-6" data-aos="fade-left">
+                <h3 class="text-lg font-bold text-zinc-900">Past Observations</h3>
+                {% for session in previous_sessions %}
+                <div class="bg-white p-6 rounded-3xl border border-zinc-50 shadow-sm relative border-l-4 border-l-brand-500">
+                    <p class="text-xs font-bold text-zinc-400 mb-2">{{ session.session_date }}</p>
+                    <p class="text-zinc-600 text-sm italic">"{{ session.notes }}"</p>
+                    <div class="mt-4 inline-block px-3 py-1 bg-zinc-100 rounded-full text-[10px] font-bold text-zinc-500">
+                        Status: {{ session.get_progress_status_display }}
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-zinc-400 text-sm">No previous sessions recorded.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

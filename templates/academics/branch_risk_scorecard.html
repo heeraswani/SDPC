@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    <div class="flex items-center justify-between mb-8">
+        <div>
+            <h1 class="text-2xl font-bold text-zinc-900">Branch Risk Scorecard</h1>
+            <p class="text-sm text-zinc-500 mt-1">Compare latest risk distribution and risk index across branches.</p>
+        </div>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'export_analytics_snapshot_csv' %}" class="px-4 py-2 rounded-full bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800">Export Snapshot CSV</a>
+            <a href="{% url 'admin_dashboard' %}" class="px-4 py-2 rounded-full bg-zinc-100 text-zinc-700 text-sm font-medium hover:bg-zinc-200">Back</a>
+        </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-zinc-100 shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead>
+                    <tr class="text-left text-zinc-500 border-b border-zinc-100">
+                        <th class="py-3 pr-4">Branch</th>
+                        <th class="py-3 pr-4">Total</th>
+                        <th class="py-3 pr-4">Low</th>
+                        <th class="py-3 pr-4">Medium</th>
+                        <th class="py-3 pr-4">High</th>
+                        <th class="py-3 pr-4">High %</th>
+                        <th class="py-3 pr-4">Risk Index</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in scorecard_rows %}
+                    <tr class="border-b border-zinc-100 text-zinc-800">
+                        <td class="py-3 pr-4 font-medium">{{ row.branch_display }}</td>
+                        <td class="py-3 pr-4">{{ row.total }}</td>
+                        <td class="py-3 pr-4">{{ row.low }}</td>
+                        <td class="py-3 pr-4">{{ row.medium }}</td>
+                        <td class="py-3 pr-4">{{ row.high }}</td>
+                        <td class="py-3 pr-4">{{ row.high_pct }}%</td>
+                        <td class="py-3 pr-4">{{ row.risk_index }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="py-6 text-center text-zinc-500">No prediction data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="text-xs text-zinc-400 mt-4">Generated: {{ generated_at }}</p>
+    </div>
+</div>
+{% endblock %}

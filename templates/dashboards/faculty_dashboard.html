@@ -1,0 +1,133 @@
+<!-- templates/dashboards/faculty_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    
+    <header class="flex justify-between items-center mb-12" data-aos="fade-down">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight text-zinc-900">Faculty Hub</h1>
+            <p class="text-zinc-500 mt-1">Manage academic records and generate predictions.</p>
+        </div>
+        <a href="{% url 'logout' %}" class="px-5 py-2.5 bg-white border border-zinc-200 text-zinc-600 rounded-full text-sm font-medium hover:bg-zinc-50 transition-all">Logout</a>
+    </header>
+
+    <div class="bg-white rounded-[2rem] p-8 border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="100">
+        <h3 class="text-lg font-bold text-zinc-900 mb-6">Student Roster</h3>
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mb-6">
+            <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-100"><p class="text-[10px] uppercase text-zinc-500">Total</p><p class="text-xl font-bold text-zinc-900">{{ roster_counts.total }}</p></div>
+            <div class="p-3 rounded-xl bg-red-50 border border-red-100"><p class="text-[10px] uppercase text-red-500">High</p><p class="text-xl font-bold text-red-700">{{ roster_counts.high }}</p></div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-100"><p class="text-[10px] uppercase text-amber-500">Medium</p><p class="text-xl font-bold text-amber-700">{{ roster_counts.medium }}</p></div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-100"><p class="text-[10px] uppercase text-emerald-500">Low</p><p class="text-xl font-bold text-emerald-700">{{ roster_counts.low }}</p></div>
+            <div class="p-3 rounded-xl bg-zinc-100 border border-zinc-200"><p class="text-[10px] uppercase text-zinc-500">No Predict</p><p class="text-xl font-bold text-zinc-700">{{ roster_counts.unpredicted }}</p></div>
+        </div>
+        <!-- Predict All Button -->
+        <div class="mb-8 flex justify-between items-center" data-aos="fade-up">
+            <h3 class="text-xl font-bold text-zinc-900">Student Roster</h3>
+            <div class="flex gap-4 items-center">
+                <form method="post" action="{% url 'predict_all_students_faculty' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="px-5 py-2.5 bg-brand-500 text-white rounded-full text-sm font-medium hover:bg-brand-600 transition-all">Predict All</button>
+                </form>
+                <a href="{% url 'bulk_import_students' %}" class="px-5 py-2.5 bg-white border border-zinc-200 text-zinc-600 rounded-full text-sm font-medium hover:bg-zinc-50 transition-all">
+                    Bulk Import
+                </a>
+                <form method="GET" class="relative group flex items-center gap-2">
+                    <input type="text" name="q" value="{{ query|default:'' }}" placeholder="Search name or ID..." 
+                        class="pl-12 pr-6 py-3 bg-white border border-zinc-200 rounded-2xl text-sm focus:ring-2 focus:ring-brand-500 outline-none w-80 transition-all shadow-sm group-hover:shadow-md">
+                    <i data-lucide="search" class="w-5 h-5 absolute left-4 top-3.5 text-zinc-400 group-hover:text-brand-500 transition-colors"></i>
+                    <select name="risk" class="px-3 py-3 bg-white border border-zinc-200 rounded-2xl text-sm text-zinc-700">
+                        <option value="ALL" {% if risk_filter == 'ALL' %}selected{% endif %}>All Risks</option>
+                        <option value="HIGH" {% if risk_filter == 'HIGH' %}selected{% endif %}>High</option>
+                        <option value="MEDIUM" {% if risk_filter == 'MEDIUM' %}selected{% endif %}>Medium</option>
+                        <option value="LOW" {% if risk_filter == 'LOW' %}selected{% endif %}>Low</option>
+                        <option value="UNPREDICTED" {% if risk_filter == 'UNPREDICTED' %}selected{% endif %}>Unpredicted</option>
+                    </select>
+                    <button type="submit" class="px-4 py-3 rounded-2xl bg-zinc-900 text-white text-sm font-medium hover:bg-zinc-800">Apply</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-zinc-100 text-xs font-semibold text-zinc-400 uppercase tracking-widest">
+                        <th class="pb-4 pl-4">Student</th>
+                        <th class="pb-4">Details</th>
+                        <th class="pb-4">Status / Prediction</th>
+                        <th class="pb-4 text-right pr-4">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    {% for student in students %}
+                    <tr class="group border-b border-zinc-50 hover:bg-zinc-50/50 transition-colors duration-300">
+                        <!-- Student Info -->
+                        <td class="py-5 pl-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center text-zinc-500 font-bold">
+                                    {{ student.user.first_name|first }}{{ student.user.last_name|first }}
+                                </div>
+                                <div>
+                                    <p class="font-bold text-zinc-900">{{ student.user.first_name }} {{ student.user.last_name }}</p>
+                                    <p class="text-xs text-zinc-500">{{ student.enrollment_number }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <!-- Details -->
+                        <td class="py-5 text-zinc-600">
+                            {{ student.department }} <br> <span class="text-xs text-zinc-400">Batch {{ student.batch_year }}</span>
+                        </td>
+                        <!-- Prediction Badges -->
+                        <td class="py-5">
+                            {% if student.latest_risk_level %}
+                                {% with risk=student.latest_risk_level %}
+                                    {% if risk == 'HIGH' %}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-600 border border-red-100">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> High Risk
+                                        </span>
+                                    {% elif risk == 'MEDIUM' %}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-600 border border-amber-100">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Medium Risk
+                                        </span>
+                                    {% else %}
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-600 border border-emerald-100">
+                                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> On Track
+                                        </span>
+                                    {% endif %}
+                                {% endwith %}
+                            {% else %}
+                                <span class="text-xs text-zinc-400 italic">No prediction run</span>
+                            {% endif %}
+                        </td>
+                        <!-- Actions -->
+                        <td class="py-5 pr-4 text-right space-x-2">
+                            <a href="{% url 'add_academic_record' student.id %}" class="inline-flex items-center justify-center p-2 rounded-xl bg-zinc-100 text-zinc-600 hover:bg-zinc-200 hover:text-zinc-900 transition-colors" title="Add Record">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                            </a>
+                            
+                            {% if student.academic_records.last %}
+                            <form action="{% url 'generate_prediction' student.academic_records.last.id %}" method="POST" class="inline">
+                                {% csrf_token %}
+                                <button type="submit" class="inline-flex items-center justify-center p-2 rounded-xl bg-zinc-900 text-white hover:bg-zinc-800 transition-transform hover:scale-105" title="Predict Risk">
+                                    <i data-lucide="brain" class="w-4 h-4"></i>
+                                </button>
+                            </form>
+                            
+                            <!-- Download PDF button -->
+                            <a href="{% url 'download_report' student.id %}" class="inline-flex items-center justify-center p-2 rounded-xl bg-white text-zinc-700 border border-zinc-100 hover:bg-zinc-50 transition-colors" title="Download PDF">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="py-10 text-center text-sm text-zinc-500">No students match your current filter.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-6 py-12">
+    <div class="bg-white rounded-[2rem] p-8 border border-zinc-100 shadow-sm">
+        <h1 class="text-2xl font-bold text-zinc-900 mb-2">Bulk Student Import/Update</h1>
+        <p class="text-zinc-500 mb-6">
+            Upload a CSV file to create or update student profiles and academic records in one step.
+        </p>
+        <div class="mb-6">
+            <a href="{% url 'download_bulk_import_template' %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium bg-zinc-100 text-zinc-700 hover:bg-zinc-200 transition-colors">
+                Download CSV Template
+            </a>
+        </div>
+
+        {% if messages %}
+            <div class="space-y-3 mb-6">
+                {% for message in messages %}
+                    <div class="px-4 py-3 rounded-xl border text-sm
+                        {% if message.tags == 'success' %}
+                            bg-emerald-50 text-emerald-700 border-emerald-200
+                        {% else %}
+                            bg-red-50 text-red-700 border-red-200
+                        {% endif %}
+                    ">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-sm font-medium text-zinc-700 mb-2">CSV File</label>
+                {{ form.csv_file }}
+                {% if form.csv_file.help_text %}
+                    <p class="mt-2 text-xs text-zinc-500">{{ form.csv_file.help_text }}</p>
+                {% endif %}
+                {% if form.csv_file.errors %}
+                    <p class="mt-2 text-xs text-red-600">{{ form.csv_file.errors|join:", " }}</p>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 bg-brand-500 text-white rounded-full text-sm font-medium hover:bg-brand-600 transition-all">
+                Upload and Import
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

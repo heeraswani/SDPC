@@ -1,0 +1,500 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+  <header class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10" data-aos="fade-down">
+    <div>
+      <h1 class="text-3xl font-bold tracking-tight text-zinc-900">Data Explorer</h1>
+      <p class="text-zinc-500 mt-1">Explore academic performance and dropout risk trends. Export filtered data as CSV/Excel.</p>
+      <p class="text-xs text-zinc-400 mt-2">Rows: <span class="font-semibold text-zinc-600">{{ row_count }}</span> · Generated: {{ generated_at }}</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="{% url 'export_records_csv' %}?branch={{ filters.branch|default:'' }}&batch_year={{ filters.batch_year|default:'' }}&semester={{ filters.semester|default:'' }}&risk_level={{ filters.risk_level|default:'' }}"
+         class="px-4 py-2.5 bg-white border border-zinc-200 text-zinc-700 rounded-full text-sm font-medium hover:bg-zinc-50 transition-all">
+        Download CSV
+      </a>
+      <a href="{% url 'export_records_excel' %}?branch={{ filters.branch|default:'' }}&batch_year={{ filters.batch_year|default:'' }}&semester={{ filters.semester|default:'' }}&risk_level={{ filters.risk_level|default:'' }}"
+         class="px-4 py-2.5 bg-zinc-900 text-white rounded-full text-sm font-medium hover:bg-zinc-800 transition-all">
+        Download Excel
+      </a>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <form method="get" class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm mb-8" data-aos="fade-up">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <div>
+        <label class="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Branch</label>
+        <select name="branch" class="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm">
+          <option value="">All</option>
+          {% for code, display in branch_choices %}
+            <option value="{{ code }}" {% if filters.branch == code %}selected{% endif %}>{{ display }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Batch year</label>
+        <select name="batch_year" class="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm">
+          <option value="">All</option>
+          {% for y in batch_years %}
+            <option value="{{ y }}" {% if filters.batch_year == y %}selected{% endif %}>{{ y }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Semester</label>
+        <select name="semester" class="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm">
+          <option value="">All</option>
+          {% for s in semesters %}
+            <option value="{{ s }}" {% if filters.semester == s %}selected{% endif %}>Semester {{ s }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="text-xs font-semibold text-zinc-500 uppercase tracking-widest">Risk level</label>
+        <select name="risk_level" class="mt-2 w-full rounded-xl border border-zinc-200 bg-white px-3 py-2 text-sm">
+          <option value="">All</option>
+          <option value="LOW" {% if filters.risk_level == 'LOW' %}selected{% endif %}>Low</option>
+          <option value="MEDIUM" {% if filters.risk_level == 'MEDIUM' %}selected{% endif %}>Medium</option>
+          <option value="HIGH" {% if filters.risk_level == 'HIGH' %}selected{% endif %}>High</option>
+        </select>
+      </div>
+    </div>
+    <div class="mt-5 flex items-center gap-3">
+      <button type="submit" class="px-5 py-2.5 bg-brand-500 text-white rounded-full text-sm font-semibold hover:bg-brand-600 transition-all">
+        Apply filters
+      </button>
+      <a href="{% url 'data_explorer' %}" class="px-5 py-2.5 bg-white border border-zinc-200 text-zinc-700 rounded-full text-sm font-medium hover:bg-zinc-50 transition-all">
+        Reset
+      </a>
+    </div>
+  </form>
+
+  <!-- Summary cards -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="50">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Risk (Low)</p>
+      <p class="text-3xl font-bold text-zinc-900">{{ risk_counts.LOW|default:0 }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="100">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Risk (Medium)</p>
+      <p class="text-3xl font-bold text-zinc-900">{{ risk_counts.MEDIUM|default:0 }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="150">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Risk (High)</p>
+      <p class="text-3xl font-bold text-zinc-900">{{ risk_counts.HIGH|default:0 }}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="200">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">No prediction yet</p>
+      <p class="text-3xl font-bold text-zinc-900">{{ risk_counts.UNKNOWN|default:0 }}</p>
+    </div>
+  </div>
+
+  <!-- KPI cards -->
+  <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Avg attendance</p>
+      <p class="text-3xl font-bold text-zinc-900">{% if kpis.avg_attendance is not None %}{{ kpis.avg_attendance|floatformat:2 }}%{% else %}-{% endif %}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="50">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Avg SGPA</p>
+      <p class="text-3xl font-bold text-zinc-900">{% if kpis.avg_sgpa is not None %}{{ kpis.avg_sgpa|floatformat:2 }}{% else %}-{% endif %}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="100">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Avg CGPA</p>
+      <p class="text-3xl font-bold text-zinc-900">{% if kpis.avg_cgpa is not None %}{{ kpis.avg_cgpa|floatformat:2 }}{% else %}-{% endif %}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="150">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">Avg backlogs</p>
+      <p class="text-3xl font-bold text-zinc-900">{% if kpis.avg_backlogs is not None %}{{ kpis.avg_backlogs|floatformat:2 }}{% else %}-{% endif %}</p>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="200">
+      <p class="text-xs font-semibold text-zinc-400 uppercase tracking-widest mb-2">High risk %</p>
+      <p class="text-3xl font-bold text-zinc-900">{% if kpis.high_risk_pct is not None %}{{ kpis.high_risk_pct|floatformat:1 }}%{% else %}-{% endif %}</p>
+    </div>
+  </div>
+
+  <!-- Charts -->
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <div class="lg:col-span-1 bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-zinc-900">Risk distribution</h3>
+          <p class="text-sm text-zinc-500">Pie chart (filtered)</p>
+        </div>
+      </div>
+      <div class="h-64">
+        <canvas id="riskPie"></canvas>
+      </div>
+    </div>
+    <div class="lg:col-span-2 bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="50">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-zinc-900">Dropout risk trend by semester</h3>
+          <p class="text-sm text-zinc-500">Line chart (counts)</p>
+        </div>
+      </div>
+      <div class="h-64">
+        <canvas id="riskTrend"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+      <div class="mb-4">
+        <h3 class="text-lg font-bold text-zinc-900">High-risk students by branch</h3>
+        <p class="text-sm text-zinc-500">Bar chart</p>
+      </div>
+      <div class="h-72">
+        <canvas id="branchBar"></canvas>
+      </div>
+    </div>
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="50">
+      <div class="mb-4">
+        <h3 class="text-lg font-bold text-zinc-900">High-risk heatmap</h3>
+        <p class="text-sm text-zinc-500">Branch × Semester (counts)</p>
+      </div>
+      <div id="heatmap" class="overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- Cohort analysis -->
+  <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-8">
+    <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+      <div class="mb-4">
+        <h3 class="text-lg font-bold text-zinc-900">Cohort risk by batch</h3>
+        <p class="text-sm text-zinc-500">Stacked bar (latest per student)</p>
+      </div>
+      <div class="h-72">
+        <canvas id="batchStack"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Intervention effectiveness -->
+  <div class="mb-8 bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+    <h3 class="text-lg font-bold text-zinc-900">Intervention Effectiveness</h3>
+    <p class="text-sm text-zinc-500 mb-6">Risk movement after counseling sessions (before vs after).</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="p-6 rounded-[1.5rem] bg-emerald-50 border border-emerald-100">
+        <p class="text-xs font-semibold text-emerald-700 uppercase tracking-widest mb-2">Improved</p>
+        <p class="text-4xl font-bold text-emerald-700">{{ intervention_outcomes.IMPROVED }}</p>
+      </div>
+      <div class="p-6 rounded-[1.5rem] bg-zinc-50 border border-zinc-100">
+        <p class="text-xs font-semibold text-zinc-600 uppercase tracking-widest mb-2">Unchanged</p>
+        <p class="text-4xl font-bold text-zinc-800">{{ intervention_outcomes.UNCHANGED }}</p>
+      </div>
+      <div class="p-6 rounded-[1.5rem] bg-red-50 border border-red-100">
+        <p class="text-xs font-semibold text-red-700 uppercase tracking-widest mb-2">Worsened</p>
+        <p class="text-4xl font-bold text-red-700">{{ intervention_outcomes.WORSENED }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model monitoring -->
+  <div class="grid grid-cols-1 lg:grid-cols-1 gap-6 mb-8">
+    <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm">
+      <h3 class="text-lg font-bold text-zinc-900">High-Risk Alert Spikes by Branch</h3>
+      <p class="text-sm text-zinc-500 mb-6">
+        {% if spikes_has_activity %}
+          Compares this week vs previous week high-risk alerts (active branches shown).
+        {% else %}
+          No high-risk activity found in the latest 14-day comparison window.
+        {% endif %}
+      </p>
+      {% if spikes_has_activity %}
+      <div class="space-y-3">
+        {% for row in spikes_by_branch_display %}
+          <div class="p-4 rounded-xl border {% if row.is_spike %}bg-red-50 border-red-200{% else %}bg-zinc-50 border-zinc-100{% endif %}">
+            <div class="flex items-center justify-between">
+              <p class="font-semibold text-zinc-900">{{ row.branch }}</p>
+              <p class="text-sm {% if row.delta > 0 %}text-red-600{% elif row.delta < 0 %}text-emerald-600{% else %}text-zinc-500{% endif %}">
+                Δ {{ row.delta }}
+              </p>
+            </div>
+            <p class="text-xs text-zinc-500 mt-1">This week: {{ row.this_week }} | Previous week: {{ row.previous_week }}</p>
+          </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="p-6 rounded-xl border border-zinc-100 bg-zinc-50 text-sm text-zinc-600">
+        Run predictions and revisit this section to monitor weekly branch-level high-risk changes.
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Retraining history + outcome analytics -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm">
+      <h3 class="text-lg font-bold text-zinc-900">Model Retraining History</h3>
+      <p class="text-sm text-zinc-500 mb-4">Current model version: <span class="font-semibold text-zinc-700">{{ model_version }}</span></p>
+      <div class="space-y-3">
+        {% for run in retraining_runs %}
+          <div class="p-4 rounded-xl border border-zinc-100 bg-zinc-50">
+            <div class="flex items-center justify-between">
+              <p class="text-sm font-semibold text-zinc-900">{{ run.model_version|default:"unknown" }}</p>
+              <span class="text-xs px-2 py-1 rounded-full {% if run.status == 'SUCCESS' %}bg-emerald-100 text-emerald-700{% else %}bg-red-100 text-red-700{% endif %}">
+                {{ run.status }}
+              </span>
+            </div>
+            <p class="text-xs text-zinc-500 mt-1">{{ run.started_at }} -> {{ run.completed_at }}</p>
+          </div>
+        {% empty %}
+          <p class="text-sm text-zinc-500">No retraining runs logged yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm">
+      <h3 class="text-lg font-bold text-zinc-900">Outcome Analytics</h3>
+      <p class="text-sm text-zinc-500 mb-4">
+        {% if outcome_proxy_used %}
+          Proxy outcomes (no labels): {{ confusion_matrix.TP|add:confusion_matrix.FP|add:confusion_matrix.TN|add:confusion_matrix.FN }}
+        {% else %}
+          Labeled outcomes: {{ outcome_label_count }}
+        {% endif %}
+      </p>
+      <form method="get" class="mb-4 flex items-center gap-3 flex-wrap">
+        <input type="hidden" name="branch" value="{{ filters.branch|default:'' }}">
+        <input type="hidden" name="batch_year" value="{{ filters.batch_year|default:'' }}">
+        <input type="hidden" name="semester" value="{{ filters.semester|default:'' }}">
+        <input type="hidden" name="risk_level" value="{{ filters.risk_level|default:'' }}">
+        <label class="text-sm text-zinc-600">Risk threshold (%)</label>
+        <input type="number" name="threshold" value="{{ threshold_pct }}" min="10" max="95" class="w-24 px-3 py-2 border border-zinc-200 rounded-lg text-sm">
+        <button type="submit" class="px-3 py-2 bg-zinc-900 text-white rounded-lg text-sm">Apply</button>
+      </form>
+      <div class="grid grid-cols-2 gap-3 mb-4 text-sm">
+        <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-100">TP: <strong>{{ confusion_matrix.TP }}</strong></div>
+        <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-100">FP: <strong>{{ confusion_matrix.FP }}</strong></div>
+        <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-100">TN: <strong>{{ confusion_matrix.TN }}</strong></div>
+        <div class="p-3 bg-zinc-50 rounded-lg border border-zinc-100">FN: <strong>{{ confusion_matrix.FN }}</strong></div>
+      </div>
+      <p class="text-sm text-zinc-700 mb-3">Precision: <strong>{{ overall_precision }}%</strong> | Recall: <strong>{{ overall_recall }}%</strong></p>
+      <div class="space-y-2 max-h-40 overflow-y-auto pr-1">
+        {% for row in precision_recall_by_branch %}
+          <div class="text-xs text-zinc-600 p-2 bg-zinc-50 rounded-lg border border-zinc-100">
+            {{ row.branch }} -> Precision {{ row.precision }}%, Recall {{ row.recall }}% (support: {{ row.support }})
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary statistics table -->
+  <div class="bg-white p-6 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up">
+    <div class="mb-4">
+      <h3 class="text-lg font-bold text-zinc-900">Summary statistics</h3>
+      <p class="text-sm text-zinc-500">Mean, median, mode, min, max for key metrics</p>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="min-w-full text-sm">
+        <thead>
+          <tr class="text-left text-zinc-500">
+            <th class="py-2 pr-6 font-semibold">Metric</th>
+            <th class="py-2 pr-6 font-semibold">Count</th>
+            <th class="py-2 pr-6 font-semibold">Mean</th>
+            <th class="py-2 pr-6 font-semibold">Median</th>
+            <th class="py-2 pr-6 font-semibold">Mode</th>
+            <th class="py-2 pr-6 font-semibold">Min</th>
+            <th class="py-2 pr-6 font-semibold">Max</th>
+          </tr>
+        </thead>
+        <tbody class="text-zinc-800">
+          {% for metric, s in stats.items %}
+            <tr class="border-t border-zinc-100">
+              <td class="py-3 pr-6 font-semibold">{{ metric }}</td>
+              <td class="py-3 pr-6">{{ s.count }}</td>
+              <td class="py-3 pr-6">{% if s.mean is not None %}{{ s.mean|floatformat:2 }}{% else %}-{% endif %}</td>
+              <td class="py-3 pr-6">{% if s.median is not None %}{{ s.median|floatformat:2 }}{% else %}-{% endif %}</td>
+              <td class="py-3 pr-6">{% if s.mode is not None %}{{ s.mode|floatformat:2 }}{% else %}-{% endif %}</td>
+              <td class="py-3 pr-6">{% if s.min is not None %}{{ s.min|floatformat:2 }}{% else %}-{% endif %}</td>
+              <td class="py-3 pr-6">{% if s.max is not None %}{{ s.max|floatformat:2 }}{% else %}-{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{{ risk_counts|json_script:"risk-counts" }}
+{{ trend|json_script:"risk-trend" }}
+{{ branch_high|json_script:"branch-high" }}
+{{ heatmap|json_script:"heatmap-data" }}
+{{ cohort_by_batch|json_script:"cohort-batch" }}
+
+<script>
+  (function() {
+    function readJson(id, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return fallback;
+      try { return JSON.parse(el.textContent || 'null') ?? fallback; } catch (_) { return fallback; }
+    }
+
+    const riskCounts = readJson('risk-counts', {});
+    const trend = readJson('risk-trend', []);
+    const branchHigh = readJson('branch-high', []);
+    const heatmap = readJson('heatmap-data', {branches: [], semesters: [], cells: []});
+    const cohortBatch = readJson('cohort-batch', []);
+
+    // Pie
+    const pie = document.getElementById('riskPie');
+    if (pie) {
+      new Chart(pie.getContext('2d'), {
+        type: 'pie',
+        data: {
+          labels: ['Low', 'Medium', 'High', 'Unknown'],
+          datasets: [{
+            data: [
+              riskCounts.LOW || 0,
+              riskCounts.MEDIUM || 0,
+              riskCounts.HIGH || 0,
+              riskCounts.UNKNOWN || 0,
+            ],
+            backgroundColor: ['#10b981', '#f59e0b', '#ef4444', '#94a3b8'],
+            borderWidth: 0,
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+    }
+
+    // Line trend
+    const trendCanvas = document.getElementById('riskTrend');
+    if (trendCanvas) {
+      const labels = trend.map(r => 'Sem ' + r.semester);
+      const low = trend.map(r => r.LOW || 0);
+      const med = trend.map(r => r.MEDIUM || 0);
+      const high = trend.map(r => r.HIGH || 0);
+      new Chart(trendCanvas.getContext('2d'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Low', data: low, borderColor: '#10b981', backgroundColor: 'rgba(16,185,129,0.15)', tension: 0.25, fill: true },
+            { label: 'Medium', data: med, borderColor: '#f59e0b', backgroundColor: 'rgba(245,158,11,0.12)', tension: 0.25, fill: true },
+            { label: 'High', data: high, borderColor: '#ef4444', backgroundColor: 'rgba(239,68,68,0.12)', tension: 0.25, fill: true },
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    // Bar branch high
+    const bar = document.getElementById('branchBar');
+    if (bar) {
+      new Chart(bar.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: branchHigh.map(x => x.branch_display),
+          datasets: [{
+            label: 'High risk',
+            data: branchHigh.map(x => x.high),
+            backgroundColor: '#ef4444',
+            borderRadius: 12,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    // Heatmap (simple DOM grid)
+    const heatmapEl = document.getElementById('heatmap');
+    if (heatmapEl) {
+      const branches = heatmap.branches || [];
+      const semesters = heatmap.semesters || [];
+      const cells = heatmap.cells || [];
+      const flat = cells.flat ? cells.flat() : [].concat.apply([], cells);
+      const maxVal = Math.max(1, ...(flat.length ? flat : [1]));
+
+      const table = document.createElement('table');
+      table.className = 'min-w-full text-xs border-separate';
+      table.style.borderSpacing = '6px';
+
+      const thead = document.createElement('thead');
+      const trh = document.createElement('tr');
+      const corner = document.createElement('th');
+      corner.textContent = '';
+      trh.appendChild(corner);
+      semesters.forEach(s => {
+        const th = document.createElement('th');
+        th.className = 'text-zinc-500 font-semibold text-left px-2';
+        th.textContent = 'Sem ' + s;
+        trh.appendChild(th);
+      });
+      thead.appendChild(trh);
+      table.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      branches.forEach((b, i) => {
+        const tr = document.createElement('tr');
+        const label = document.createElement('td');
+        label.className = 'text-zinc-700 font-semibold pr-2 whitespace-nowrap';
+        label.textContent = b;
+        tr.appendChild(label);
+        semesters.forEach((_, j) => {
+          const v = (cells[i] && cells[i][j]) ? cells[i][j] : 0;
+          const td = document.createElement('td');
+          const intensity = v / maxVal;
+          const bg = `rgba(239, 68, 68, ${0.15 + 0.75 * intensity})`;
+          td.className = 'px-3 py-2 rounded-xl text-zinc-900 font-semibold text-center border border-zinc-100';
+          td.style.background = v ? bg : 'rgba(148,163,184,0.10)';
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      heatmapEl.innerHTML = '';
+      heatmapEl.appendChild(table);
+    }
+
+    // Cohort stacked bar by batch
+    const batchCanvas = document.getElementById('batchStack');
+    if (batchCanvas) {
+      const labels = cohortBatch.map(r => String(r.batch_year));
+      const ds = (label, color, key) => ({
+        label,
+        data: cohortBatch.map(r => r[key] || 0),
+        backgroundColor: color,
+        borderRadius: 10,
+        borderSkipped: false,
+      });
+      new Chart(batchCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            ds('Low', '#10b981', 'LOW'),
+            ds('Medium', '#f59e0b', 'MEDIUM'),
+            ds('High', '#ef4444', 'HIGH'),
+            ds('Unknown', '#94a3b8', 'UNKNOWN'),
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom' } },
+          scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+  })();
+</script>
+{% endblock %}
+

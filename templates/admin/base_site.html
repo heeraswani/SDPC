@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}"></a>
+</div>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+    #site-name {
+        margin: 0 !important;
+        line-height: 1.1;
+        white-space: nowrap;
+    }
+    #site-name a {
+        font-size: 1rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-decoration: none;
+    }
+</style>
+{% endblock %}

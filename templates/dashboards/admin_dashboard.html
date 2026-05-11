@@ -1,0 +1,324 @@
+<!-- templates/dashboards/admin_dashboard.html -->
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-12">
+    
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-12" data-aos="fade-down">
+        <div>
+            <h1 class="text-3xl font-bold tracking-tight text-zinc-900">Admin Overview</h1>
+            <p class="text-zinc-500 mt-1">System analytics and user management.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <form method="post" action="{% url 'retrain_model_now' %}">
+                {% csrf_token %}
+                <button type="submit" class="px-5 py-2.5 bg-brand-500 text-white rounded-full text-sm font-medium hover:bg-brand-600 transition-all duration-300 flex items-center gap-2">
+                    <i data-lucide="rotate-cw" class="w-4 h-4"></i> Retrain Model Now
+                </button>
+            </form>
+            <a href="{% url 'logout' %}" class="px-5 py-2.5 bg-white border border-zinc-200 text-zinc-600 rounded-full text-sm font-medium hover:bg-zinc-50 hover:text-zinc-900 transition-all duration-300 flex items-center gap-2">
+                <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+            </a>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="space-y-3 mb-8">
+        {% for message in messages %}
+            <div class="px-4 py-3 rounded-xl border text-sm
+                {% if message.tags == 'success' %}
+                    bg-emerald-50 text-emerald-700 border-emerald-200
+                {% else %}
+                    bg-red-50 text-red-700 border-red-200
+                {% endif %}
+            ">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Bento Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+        
+        <!-- Stat Card 1 -->
+        <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group" data-aos="fade-up" data-aos-delay="100">
+            <div class="w-12 h-12 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                <i data-lucide="users"></i>
+            </div>
+            <p class="text-sm font-semibold text-zinc-400 uppercase tracking-widest mb-1">Total Students</p>
+            <h2 class="text-5xl font-bold text-zinc-900 tracking-tighter">{{ total_students }}</h2>
+        </div>
+
+        <!-- Stat Card 2 -->
+        <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group" data-aos="fade-up" data-aos-delay="200">
+            <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                <i data-lucide="book-open"></i>
+            </div>
+            <p class="text-sm font-semibold text-zinc-400 uppercase tracking-widest mb-1">Academic Record Entries</p>
+            <h2 class="text-5xl font-bold text-zinc-900 tracking-tighter">{{ total_academic_records }}</h2>
+            <p class="text-xs text-zinc-500 mt-2">A single student can have multiple semester records.</p>
+        </div>
+
+        <!-- Stat Card 3 -->
+        <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group" data-aos="fade-up" data-aos-delay="300">
+            <div class="w-12 h-12 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                <!-- <i data-lucide="graduation-cap"></i> -->
+            </div>
+            <p class="text-sm font-semibold text-zinc-400 uppercase tracking-widest mb-1">Faculty</p>
+            <h2 class="text-5xl font-bold text-zinc-900 tracking-tighter">{{ total_faculty }}</h2>
+        </div>
+
+        <!-- Stat Card 4 -->
+        <div class="bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 group" data-aos="fade-up" data-aos-delay="400">
+            <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform duration-500">
+                <i data-lucide="heart-handshake"></i>
+            </div>
+            <p class="text-sm font-semibold text-zinc-400 uppercase tracking-widest mb-1">Counselors</p>
+            <h2 class="text-5xl font-bold text-zinc-900 tracking-tighter">{{ total_counselors }}</h2>
+        </div>
+
+    </div>
+
+    <div class="mt-8 bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="350">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-zinc-900">Student Count by Branch</h3>
+                <p class="text-sm text-zinc-500">Showing the total number of students in each branch.</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for item in branch_counts %}
+                <div class="p-6 rounded-[1.75rem] bg-zinc-50 border border-zinc-100">
+                    <p class="text-sm font-semibold text-zinc-500 uppercase tracking-widest mb-4">{{ item.branch }}</p>
+                    <p class="text-4xl font-bold text-zinc-900">{{ item.total }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="mt-8 bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm" data-aos="fade-up" data-aos-delay="360">
+        <div class="flex items-center justify-between mb-6">
+            <div>
+                <h3 class="text-lg font-bold text-zinc-900">Counselor Count by Branch</h3>
+                <p class="text-sm text-zinc-500">Each branch should have its assigned counselor. Missing branches will show zero.</p>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            {% for item in counselor_branch_counts %}
+                <div class="p-6 rounded-[1.75rem] bg-zinc-50 border border-zinc-100">
+                    <p class="text-sm font-semibold text-zinc-500 uppercase tracking-widest mb-4">{{ item.branch }}</p>
+                    <p class="text-4xl font-bold text-zinc-900">{{ item.total }}</p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Chart Section (Spans 2 columns) -->
+        <div class="md:col-span-2 bg-white p-8 rounded-[2rem] border border-zinc-100 shadow-sm flex flex-col justify-between" data-aos="fade-up" data-aos-delay="400">
+            <div>
+                <h3 class="text-lg font-bold text-zinc-900">Risk Distribution</h3>
+                <p class="text-sm text-zinc-500 mb-6">Institution-wide prediction analytics</p>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="w-full flex justify-center items-center h-64">
+                    <canvas id="riskChart"></canvas>
+                </div>
+                <div class="w-full h-64">
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 id="riskBranchTitle" class="text-sm font-semibold text-zinc-700">High Risk by Branch</h4>
+                        <div class="flex items-center gap-2">
+                            <button type="button" data-risk="LOW" class="riskBranchBtn px-3 py-1.5 rounded-full text-xs font-semibold border border-zinc-200 text-zinc-700 hover:bg-zinc-50">Low</button>
+                            <button type="button" data-risk="MEDIUM" class="riskBranchBtn px-3 py-1.5 rounded-full text-xs font-semibold border border-zinc-200 text-zinc-700 hover:bg-zinc-50">Medium</button>
+                            <button type="button" data-risk="HIGH" class="riskBranchBtn px-3 py-1.5 rounded-full text-xs font-semibold bg-zinc-900 text-white border border-zinc-900">High</button>
+                        </div>
+                    </div>
+                    <canvas id="highRiskBranchChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Links (Spans 1 column) -->
+        <div class="bg-zinc-900 text-white p-8 rounded-[2rem] shadow-xl flex flex-col justify-between" data-aos="fade-up" data-aos-delay="500">
+            <div>
+                <div class="w-12 h-12 bg-zinc-800 rounded-2xl flex items-center justify-center mb-6">
+                    <i data-lucide="settings-2" class="text-zinc-300"></i>
+                </div>
+                <h3 class="text-lg font-bold">Quick Actions</h3>
+                <p class="text-sm text-zinc-400 mb-6">Manage system parameters</p>
+            </div>
+            
+            <div class="space-y-3">
+                <a href="{% url 'data_explorer' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Data Explorer</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'at_risk_insights' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">At-Risk Insights</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'branch_risk_scorecard' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Branch Risk Scorecard</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'dropout_watchlist' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Dropout Watchlist</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'bulk_import_students' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Bulk Student Import</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'student_directory' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Student Directory</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="{% url 'system_health' %}" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">System Health</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="/admin/accounts/customuser/add/" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Add User</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+                <a href="/admin/academics/studentprofile/add/" class="flex items-center justify-between p-4 bg-zinc-800 rounded-xl hover:bg-zinc-700 transition-colors group">
+                    <span class="text-sm font-medium">Enroll Student</span>
+                    <i data-lucide="arrow-up-right" class="w-4 h-4 text-zinc-400 group-hover:text-white transition-colors"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+{# Safely dump chart data into the page using Django's json_script #}
+{{ chart_data|json_script:"chart-data" }}
+{{ risk_branch_labels|json_script:"risk-branch-labels" }}
+{{ risk_branch_data|json_script:"risk-branch-data" }}
+
+<script>
+    (function(){
+        const canvas = document.getElementById('riskChart');
+        const dataScript = document.getElementById('chart-data');
+        // If either the canvas or the data element is missing, do nothing
+        if (!canvas || !dataScript) return;
+
+        let chartData = [];
+        try {
+            chartData = JSON.parse(dataScript.textContent || '[]');
+        } catch (err) {
+            console.error('Failed to parse chart data:', err);
+            chartData = [];
+        }
+
+        // If there's no data to show, display a friendly message instead
+        if (!Array.isArray(chartData) || chartData.length === 0 || chartData.every(v => !v)) {
+            const parent = canvas.parentElement || canvas.parentNode;
+            if (parent) {
+                canvas.style.display = 'none';
+                const msg = document.createElement('div');
+                msg.className = 'text-zinc-400 text-sm';
+                msg.textContent = 'No chart data available.';
+                parent.appendChild(msg);
+            }
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Low Risk', 'Medium Risk', 'High Risk'],
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: ['#10b981', '#f59e0b', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '75%',
+                plugins: {
+                    legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20 } }
+                }
+            }
+        });
+
+        // High risk by branch (bar)
+        const barCanvas = document.getElementById('highRiskBranchChart');
+        const barLabelsEl = document.getElementById('risk-branch-labels');
+        const barDataEl = document.getElementById('risk-branch-data');
+        const titleEl = document.getElementById('riskBranchTitle');
+        if (!barCanvas || !barLabelsEl || !barDataEl) return;
+
+        let labels = [];
+        let dataByRisk = {};
+        try { labels = JSON.parse(barLabelsEl.textContent || '[]'); } catch (_) { labels = []; }
+        try { dataByRisk = JSON.parse(barDataEl.textContent || '{}'); } catch (_) { dataByRisk = {}; }
+
+        const RISK_STYLE = {
+            LOW:    { title: 'Low Risk by Branch', color: '#10b981' },
+            MEDIUM: { title: 'Medium Risk by Branch', color: '#f59e0b' },
+            HIGH:   { title: 'High Risk by Branch', color: '#ef4444' },
+        };
+
+        let activeRisk = 'HIGH';
+
+        const barCtx = barCanvas.getContext('2d');
+        const branchChart = new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels,
+                datasets: [{
+                    label: 'High Risk',
+                    data: (dataByRisk && dataByRisk[activeRisk]) ? dataByRisk[activeRisk] : [],
+                    backgroundColor: RISK_STYLE[activeRisk].color,
+                    borderRadius: 12,
+                    borderSkipped: false
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                }
+            }
+        });
+
+        function setActiveRisk(risk) {
+            if (!RISK_STYLE[risk]) return;
+            activeRisk = risk;
+            if (titleEl) titleEl.textContent = RISK_STYLE[risk].title;
+            branchChart.data.datasets[0].label = RISK_STYLE[risk].title.replace(' by Branch', '');
+            branchChart.data.datasets[0].data = (dataByRisk && dataByRisk[risk]) ? dataByRisk[risk] : [];
+            branchChart.data.datasets[0].backgroundColor = RISK_STYLE[risk].color;
+            branchChart.update();
+
+            document.querySelectorAll('.riskBranchBtn').forEach(btn => {
+                const isActive = (btn.getAttribute('data-risk') === risk);
+                btn.className = 'riskBranchBtn px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ' +
+                    (isActive
+                        ? 'bg-zinc-900 text-white border-zinc-900'
+                        : 'border-zinc-200 text-zinc-700 hover:bg-zinc-50');
+            });
+        }
+
+        document.querySelectorAll('.riskBranchBtn').forEach(btn => {
+            btn.addEventListener('click', () => setActiveRisk(btn.getAttribute('data-risk')));
+        });
+
+        // Ensure initial state
+        setActiveRisk('HIGH');
+
+    })();
+</script>
+{% endblock %}
