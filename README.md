@@ -154,16 +154,4 @@ python manage.py rebuild_student_ids
 - **Static Missing**: CDN-based (needs internet).
 - **No Data**: Run demo data commands.
 
-## 🚀 Production Deployment
 
-1. `DEBUG = False`, set `ALLOWED_HOSTS`.
-2. PostgreSQL + Gunicorn.
-3. wkhtmltopdf system install.
-4. Redis + Celery supervisor.
-5. `python manage.py collectstatic`.
-
-## 📄 License
-
-MIT License. See original repo for details.
-
----
